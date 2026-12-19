@@ -70,6 +70,7 @@ button:active {
 }
 
 #lock      { background-image: url("icons/lock.svg"); }
+#display-off { background-image: url("icons/display-off.svg"); }
 #logout    { background-image: url("icons/logout.svg"); }
 #suspend   { background-image: url("icons/suspend.svg"); }
 #hibernate { background-image: url("icons/hibernate.svg"); }

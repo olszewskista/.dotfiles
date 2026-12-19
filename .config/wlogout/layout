@@ -5,10 +5,10 @@
     "keybind" : "l"
 }
 {
-    "label" : "hibernate",
-    "action" : "systemctl hibernate",
-    "text" : "Hibernate [H]",
-    "keybind" : "h"
+    "label" : "display-off",
+    "action" : "exec ~/.config/wlogout/display-off.sh",
+    "text" : "Display off [D]",
+    "keybind" : "d"
 }
 {
     "label" : "logout",
