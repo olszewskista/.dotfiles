@@ -51,6 +51,17 @@ Singleton {
     readonly property string textLines: String.fromCodePoint(0xf0262)
     readonly property string link: String.fromCodePoint(0xf0339)
     readonly property string folder: String.fromCodePoint(0xf0256)
+    readonly property string lock: String.fromCodePoint(0xf033e)
+    readonly property string power: String.fromCodePoint(0xf0425)
+    readonly property string restart: String.fromCodePoint(0xf0450)
+    readonly property string sleep: String.fromCodePoint(0xf04b2)
+    readonly property string logout: String.fromCodePoint(0xf0343)
+    readonly property string terminal: String.fromCodePoint(0xf018d)
+    readonly property string monitor: String.fromCodePoint(0xf0379)
+    readonly property string image: String.fromCodePoint(0xf02e9)
+    readonly property string palette: String.fromCodePoint(0xf03d8)
+    readonly property string refresh: String.fromCodePoint(0xf0453)
+    readonly property string calculator: String.fromCodePoint(0xf00ec)
 
     function pick(list: var, fraction: real): string {
         const i = Math.round(Math.max(0, Math.min(1, fraction)) * (list.length - 1));

@@ -33,7 +33,16 @@ ShellRoot {
 
     Component {
         id: apps
-        AppPicker { onFadeOutFinished: picker.active = false }
+        AppPicker {
+            barVisible: root.barVisible
+            onToggleBar: root.barVisible = !root.barVisible
+            onFadeOutFinished: {
+                if (openWallpaper)
+                    picker.toggle(wallpaper);
+                else
+                    picker.active = false;
+            }
+        }
     }
 
     Component {

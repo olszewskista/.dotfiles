@@ -9,7 +9,7 @@ PanelWindow {
 
     signal dismissed()
     signal fadeOutFinished()
-    signal chosen(var entry)
+    signal chosen(var entry, int modifiers)
 
     property bool closing: false
     required property string placeholder
@@ -26,7 +26,12 @@ PanelWindow {
     property int labelOffset: 62
     property bool referenceOnly: false
     readonly property bool gallery: columns > 1
-    readonly property alias query: search.text
+    property alias query: search.text
+    property string prefix: ""
+    property string hint: ""
+    property color modeColor: Theme.icon
+    property bool confirming: false
+    signal cancelConfirmation()
     readonly property var words: query.toLowerCase().trim().split(/\s+/).filter(Boolean)
     property var matches: words.length ? entries.filter(entry => words.every(word => entry.key.includes(word))) : entries
     readonly property var currentEntry: list.currentItem?.modelData ?? null
@@ -120,7 +125,7 @@ PanelWindow {
         id: panel
         anchors.centerIn: parent
         width: root.referenceOnly ? Math.min(648, parent.width - 32) : Math.min(600, parent.width * 0.56)
-        height: list.y + list.height + root.inset
+        height: list.y + list.height + root.inset + footer.height
         color: Theme.popup
         radius: Theme.radius + 2
         border.color: Theme.popupBorder
@@ -134,9 +139,9 @@ PanelWindow {
             width: root.labelOffset
             height: search.height
             horizontalAlignment: Text.AlignHCenter
-            text: Icons.search
+            text: root.prefix || Icons.search
             font.pixelSize: Theme.iconSize + 6
-            color: Theme.icon
+            color: root.modeColor
         }
 
         StyledText {
@@ -163,6 +168,7 @@ PanelWindow {
             selectedTextColor: Theme.crust
             clip: true
             focus: true
+            readOnly: root.confirming
             selectByMouse: true
 
             function moveCursor(step: int): void {
@@ -180,18 +186,26 @@ PanelWindow {
                 }
             }
 
-            onAccepted: {
-                if (!root.referenceOnly && root.currentEntry)
-                    root.chosen(root.currentEntry);
-            }
-            Keys.onEscapePressed: root.dismissed()
+            Keys.onEscapePressed: root.confirming ? root.cancelConfirmation() : root.dismissed()
             Keys.onDownPressed: root.moveRow(1)
             Keys.onUpPressed: root.moveRow(-1)
             Keys.onTabPressed: root.move(1)
             Keys.onBacktabPressed: root.move(-1)
 
             Keys.onPressed: event => {
-                if (root.gallery && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
+                if (inputMethodComposing)
+                    return;
+                if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                    if (!event.isAutoRepeat && !root.referenceOnly && root.currentEntry)
+                        root.chosen(root.currentEntry, event.modifiers);
+                } else if (event.key === Qt.Key_Backspace && !text.trim() && root.prefix) {
+                    if (root.confirming)
+                        root.cancelConfirmation();
+                    else {
+                        clear();
+                        root.prefix = "";
+                    }
+                } else if (root.gallery && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
                     root.move(event.key === Qt.Key_Right ? 1 : -1);
                 } else if (preview.item?.scroll && (event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp)) {
                     preview.item.scroll(event.key === Qt.Key_PageDown ? 1 : -1);
@@ -211,9 +225,6 @@ PanelWindow {
                     const halfPage = Math.max(1, Math.floor(list.height / root.rowHeight / 2)) * root.columns;
                     const target = list.currentIndex + (event.key === Qt.Key_D ? halfPage : -halfPage);
                     list.currentIndex = Math.min(list.count - 1, Math.max(0, target));
-                } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                    if (!root.referenceOnly && root.currentEntry)
-                        root.chosen(root.currentEntry);
                 } else {
                     return;
                 }
@@ -225,7 +236,7 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.placeholder
                 font: search.font
-                color: Theme.subtext0
+                color: root.confirming ? Theme.critical : Theme.subtext0
             }
         }
 
@@ -246,7 +257,7 @@ PanelWindow {
             width: parent.width - 2 * x
             cellWidth: Math.floor(width / root.columns)
             cellHeight: root.rowHeight
-            height: Math.max(1, Math.min(root.maxRows, Math.ceil(count / root.columns), Math.floor((root.height - 100) / cellHeight))) * cellHeight
+            height: Math.max(1, Math.min(root.maxRows, Math.ceil(count / root.columns), Math.floor((root.height - 100 - footer.height) / cellHeight))) * cellHeight
             model: root.matches
             clip: true
             cacheBuffer: 0
@@ -346,14 +357,29 @@ PanelWindow {
                             list.currentIndex = row.index;
                         list.lastPointer = pos;
                     }
-                    onClicked: {
+                    onClicked: mouse => {
                         if (root.referenceOnly)
                             list.currentIndex = row.index;
                         else
-                            root.chosen(row.modelData);
+                            root.chosen(row.modelData, mouse.modifiers);
                     }
                 }
             }
+        }
+
+        StyledText {
+            id: footer
+            x: root.inset * 2
+            y: list.y + list.height
+            width: parent.width - x * 2
+            height: root.hint ? 32 : 0
+            visible: height > 0
+            horizontalAlignment: Text.AlignHCenter
+            textFormat: Text.PlainText
+            text: root.hint
+            color: Theme.subtext1
+            font.weight: Font.Medium
+            elide: Text.ElideRight
         }
     }
 
