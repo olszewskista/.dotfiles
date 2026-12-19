@@ -92,7 +92,7 @@ hl.bind(
 )
 hl.bind(
 	mainMod .. " + SHIFT + W",
-	hl.dsp.exec_cmd(HOME .. "/.config/hypr/scripts/wallpaper_select.sh"),
+	hl.dsp.exec_cmd("qs ipc call wallpaper toggle || " .. HOME .. "/.config/hypr/scripts/wallpaper_select.sh"),
 	{ desc = "Wallpaper" }
 )
 

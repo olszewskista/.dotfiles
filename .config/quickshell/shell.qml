@@ -39,6 +39,11 @@ ShellRoot {
         EmojiPicker { onDismissed: picker.active = false }
     }
 
+    Component {
+        id: wallpaper
+        WallpaperPicker { onDismissed: picker.active = false }
+    }
+
     IpcHandler {
         target: "apps"
 
@@ -60,6 +65,14 @@ ShellRoot {
 
         function toggle(): void {
             picker.toggle(emoji);
+        }
+    }
+
+    IpcHandler {
+        target: "wallpaper"
+
+        function toggle(): void {
+            picker.toggle(wallpaper);
         }
     }
 
