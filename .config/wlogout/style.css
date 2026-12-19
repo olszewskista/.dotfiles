@@ -1,55 +1,77 @@
-* {
-	background-image: none;
-	box-shadow: none;
-}
+/* Graphite popup and interaction colors from quickshell/Theme.qml. */
+@define-color crust #0b0b0c;
+@define-color mantle #121213;
+@define-color text #ededef;
+@define-color subtext #c4c4c9;
+@define-color critical #e8817f;
 
 window {
-	/* background-color: rgba(12, 12, 12, 0); */
-	background-color: alpha(@theme_base_color, 0.25);
+    background: alpha(@crust, 0.24);
+}
+
+@keyframes popup-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+grid {
+    animation: popup-in 140ms ease-out;
+    background: alpha(@mantle, 0.78);
+    border: 1px solid alpha(@text, 0.10);
+    border-radius: 12px;
+    padding: 6px;
 }
 
 button {
-	background-color: rgba(12, 12, 12, 0.6);
-    border-radius: 0;
-    border-color: black;
-	text-decoration-color: #FFFFFF;
-	/* text-decoration-color: #FFFFFF; */
-    /* color: #FFFFFF; */
-  color: @theme_text_color;
-	/* background-color: #1E1E1E; */
-	border-style: solid;
-	border-width: 1px;
-	background-repeat: no-repeat;
-	background-position: center;
-	background-size: 25%;
+    min-width: 110px;
+    min-height: 74px;
+    margin: 3px;
+    padding: 0 4px 12px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    box-shadow: none;
+    outline-style: none;
+    background-color: transparent;
+    background-repeat: no-repeat;
+    background-position: 50% 32%;
+    background-size: 32px 32px;
+    color: @subtext;
+    font: 600 13px "JetBrainsMono Nerd Font Propo";
+    text-shadow: none;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
-button:focus, button:active, button:hover {
-	/* background-color: #3700B3; */
-	background-color: alpha(@theme_base_color, 0.9);
-	outline-style: none;
+button:hover,
+button:focus {
+    background-color: alpha(@text, 0.10);
+    color: @text;
 }
 
-#lock {
-    background-image: image(url("/usr/share/wlogout/icons/lock.png"), url("/usr/local/share/wlogout/icons/lock.png"));
+button:focus {
+    border-color: alpha(@text, 0.55);
 }
 
-#logout {
-    background-image: image(url("/usr/share/wlogout/icons/logout.png"), url("/usr/local/share/wlogout/icons/logout.png"));
+button:active {
+    background-color: alpha(@text, 0.18);
 }
 
-#suspend {
-    background-image: image(url("/usr/share/wlogout/icons/suspend.png"), url("/usr/local/share/wlogout/icons/suspend.png"));
+#shutdown:hover,
+#shutdown:focus {
+    background-color: alpha(@critical, 0.12);
+    color: @critical;
 }
 
-#hibernate {
-    background-image: image(url("/usr/share/wlogout/icons/hibernate.png"), url("/usr/local/share/wlogout/icons/hibernate.png"));
+#shutdown:focus {
+    border-color: @critical;
 }
 
-#shutdown {
-    background-image: image(url("/usr/share/wlogout/icons/shutdown.png"), url("/usr/local/share/wlogout/icons/shutdown.png"));
+#shutdown:active {
+    background-color: alpha(@critical, 0.22);
 }
 
-#reboot {
-    background-image: image(url("/usr/share/wlogout/icons/reboot.png"), url("/usr/local/share/wlogout/icons/reboot.png"));
-}
+#lock      { background-image: url("icons/lock.svg"); }
+#logout    { background-image: url("icons/logout.svg"); }
+#suspend   { background-image: url("icons/suspend.svg"); }
+#hibernate { background-image: url("icons/hibernate.svg"); }
+#shutdown  { background-image: url("icons/shutdown.svg"); }
+#reboot    { background-image: url("icons/reboot.svg"); }

@@ -69,12 +69,12 @@ hl.window_rule({ match = { float = false, workspace = "f[1]" }, border_size = 0 
 -- ┃                     Layer Rules                              ┃
 -- ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
-hl.layer_rule({ match = { namespace = "logout_dialog" }, animation = "slide top" })
+-- Keep the closing overlay out of Hyprlock's desktop screenshot.
+hl.layer_rule({ match = { namespace = "logout_dialog" }, no_anim = true, blur = true, ignore_alpha = 0.01 })
+hl.layer_rule({ match = { namespace = "quickshell:logout-backdrop" }, no_anim = true, blur = true })
 hl.layer_rule({ match = { namespace = "waybar" }, animation = "slide down" })
 -- hl.layer_rule({ match = { namespace = "waybar" }, blur = true })
 hl.layer_rule({ match = { namespace = "quickshell:bar" }, animation = "slide down" })
 hl.layer_rule({ match = { namespace = "quickshell:bar" }, blur = true, blur_popups = true, ignore_alpha = 0.2 })
 hl.layer_rule({ match = { namespace = "quickshell:picker" }, blur = true, ignore_alpha = 0.2 })
 hl.layer_rule({ match = { namespace = "wallpaper" }, animation = "fade 50%" })
-hl.layer_rule({ match = { namespace = "logout_dialog" }, blur = true })
-hl.layer_rule({ match = { namespace = "logout_dialog" }, dim_around = true })

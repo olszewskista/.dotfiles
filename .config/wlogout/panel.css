@@ -1,0 +1,6 @@
+@import url("style.css");
+
+/* Quickshell keeps the backdrop in place when this window closes. */
+window {
+    background: transparent;
+}

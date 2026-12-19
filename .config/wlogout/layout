@@ -1,36 +1,36 @@
 {
     "label" : "lock",
-    "action" : "hyprlock",
-    "text" : "(L)ock",
+    "action" : "exec hyprlock",
+    "text" : "Lock [L]",
     "keybind" : "l"
 }
 {
     "label" : "hibernate",
     "action" : "systemctl hibernate",
-    "text" : "(H)ibernate",
+    "text" : "Hibernate [H]",
     "keybind" : "h"
 }
 {
     "label" : "logout",
     "action" : "hyprctl dispatch exit",
-    "text" : "L(o)gout",
+    "text" : "Log out [O]",
     "keybind" : "o"
 }
 {
     "label" : "shutdown",
     "action" : "systemctl poweroff",
-    "text" : "(S)hutdown",
+    "text" : "Shut down [S]",
     "keybind" : "s"
 }
 {
     "label" : "suspend",
     "action" : "systemctl suspend",
-    "text" : "S(u)spend",
+    "text" : "Suspend [U]",
     "keybind" : "u"
 }
 {
     "label" : "reboot",
     "action" : "systemctl reboot",
-    "text" : "(R)eboot",
+    "text" : "Reboot [R]",
     "keybind" : "r"
 }

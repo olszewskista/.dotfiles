@@ -73,7 +73,17 @@ hl.bind(
 )
 
 hl.bind(mainMod .. " + Backslash", hl.dsp.layout("togglesplit"), { desc = "Toggles current window split mode" })
-hl.bind(mainMod .. " + Backspace", hl.dsp.exec_cmd("wlogout"), { desc = "Logout screen" })
+hl.bind(mainMod .. " + Backspace", function()
+	-- wlogout takes screen margins in logical pixels, not a popup size.
+	local monitor = hl.get_active_monitor()
+	local width, height = monitor.width, monitor.height
+	if monitor.transform % 2 == 1 then
+		width, height = height, width
+	end
+	local x = math.max(0, math.floor((width / monitor.scale - 480) / 2 + 0.5))
+	local y = math.max(0, math.floor((height / monitor.scale - 244) / 2 + 0.5))
+	hl.exec_cmd(string.format("qs ipc call logout open %d %d || wlogout -L %d -R %d -T %d -B %d", x, y, x, x, y, y))
+end, { desc = "Logout screen" })
 
 -- ======= Snappy =======
 
