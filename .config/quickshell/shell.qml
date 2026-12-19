@@ -15,6 +15,7 @@ ShellRoot {
     LogoutMenu {}
     Osd {}
     ResizeIndicator {}
+    BatteryAlerts {}
 
     LazyLoader {
         id: picker

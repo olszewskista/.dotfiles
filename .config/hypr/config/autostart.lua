@@ -3,7 +3,6 @@
 -- ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
 local defaults = require("config.defaults").defaults
-local home = os.getenv("HOME")
 
 -- Autostart wiki https://wiki.hyprland.org/Configuring/Basics/Autostart/
 
@@ -18,7 +17,6 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
     hl.exec_cmd("blueman-applet")
-    hl.exec_cmd(home .. "/.config/hypr/scripts/battery.sh")
     hl.dispatch(hl.dsp.exec_cmd("snappy-switcher --daemon"))
     hl.exec_cmd(defaults.idlehandler)
 end)

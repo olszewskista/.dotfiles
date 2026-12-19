@@ -4,6 +4,7 @@
 
 local config = require("config.defaults")
 local defaults = config.defaults
+local toggleLaptopScreen = require("config.monitor").toggleLaptopScreen
 local player = require("scripts.player").player
 local switchApp = require("scripts.switch_app")
 local HOME = os.getenv("HOME")
@@ -156,31 +157,6 @@ hl.bind("XF86AudioPrev", function()
 end, { locked = true, desc = "Media: Skip to previous track" })
 
 -- ======= Laptop Screen Toggle =======
-
-local function toggleLaptopScreen()
-	local laptopOutput = "eDP-1"
-	local mon = hl.get_monitor(laptopOutput)
-
-	if not mon or not mon.enabled then
-		hl.monitor({
-			output = laptopOutput,
-			mode = "preferred",
-			position = "0x0",
-			scale = 1.6,
-			disabled = false,
-		})
-		return
-	end
-
-	for _, other in ipairs(hl.get_monitors()) do
-		if other.name ~= laptopOutput and other.enabled and other.dpms_status and not other.is_mirror then
-			hl.monitor({ output = laptopOutput, disabled = true })
-			return
-		end
-	end
-
-	hl.notification.create({ text = "No other active display. Keeping the laptop screen on.", timeout = 2000 })
-end
 
 hl.bind(mainMod .. " + SHIFT + Backspace", toggleLaptopScreen, { desc = "Hardware: Toggle laptop screen" })
 
