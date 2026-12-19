@@ -34,6 +34,11 @@ ShellRoot {
         ClipboardPicker { onDismissed: picker.active = false }
     }
 
+    Component {
+        id: emoji
+        EmojiPicker { onDismissed: picker.active = false }
+    }
+
     IpcHandler {
         target: "apps"
 
@@ -47,6 +52,14 @@ ShellRoot {
 
         function toggle(): void {
             picker.toggle(clipboard);
+        }
+    }
+
+    IpcHandler {
+        target: "emoji"
+
+        function toggle(): void {
+            picker.toggle(emoji);
         }
     }
 

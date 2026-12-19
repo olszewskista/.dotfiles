@@ -82,7 +82,7 @@ hl.bind("ALT + Tab", hl.dsp.exec_cmd("snappy-switcher next --mod alt"))
 
 -- ======= Quickshell pickers =======
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(defaults.applauncher), { desc = "Apps and windows" })
-hl.bind(mainMod .. " + PERIOD", hl.dsp.exec_cmd("rofi -modi emoji -show emoji"), { desc = "Show emoji" })
+hl.bind(mainMod .. " + PERIOD", hl.dsp.exec_cmd("qs ipc call emoji toggle || rofi -modi emoji -show emoji -emoji-mode copy"), { desc = "Show emoji" })
 hl.bind(
 	mainMod .. " + V",
 	hl.dsp.exec_cmd([[qs ipc call clipboard toggle || (
