@@ -60,7 +60,6 @@ for k, v in pairs(appKeybinds) do
 end
 
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(defaults.capturing), { desc = "Screen capture selection" })
-hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(defaults.applauncher), { desc = "Runs your application launcher" })
 hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { desc = "Closes (not kill) current window" })
 hl.bind(
 	mainMod .. " + RETURN",
@@ -81,8 +80,8 @@ hl.bind(mainMod .. " + Backspace", hl.dsp.exec_cmd("wlogout"), { desc = "Logout 
 hl.bind("ALT + Tab", hl.dsp.exec_cmd("snappy-switcher next --mod alt"))
 
 
--- ======= Rofi =======
-hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(defaults.applauncher), { desc = "Runs your application launcher" })
+-- ======= Quickshell pickers =======
+hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(defaults.applauncher), { desc = "Apps and windows" })
 hl.bind(mainMod .. " + PERIOD", hl.dsp.exec_cmd("rofi -modi emoji -show emoji"), { desc = "Show emoji" })
 hl.bind(
 	mainMod .. " + V",

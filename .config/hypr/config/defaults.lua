@@ -5,7 +5,7 @@
 local defaults = {
     filemanager = "nautilus",
     terminal    = "kitty",
-    applauncher = "rofi -show combi -modi window,drun,combi -combi-modi drun,window",
+    applauncher = "qs ipc call apps toggle",
     idlehandler = "hypridle",
     capturing   = 'grim -g "$(slurp)" - | swappy -f -',
     browser     = "helium-browser",

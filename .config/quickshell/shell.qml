@@ -4,11 +4,38 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import qs.bar
+import qs.components
 
 ShellRoot {
     id: root
 
     property bool barVisible: true
+
+    LazyLoader {
+        id: picker
+
+        function toggle(view: Component): void {
+            const close = active && component === view;
+            active = false;
+            if (!close) {
+                component = view;
+                active = true;
+            }
+        }
+    }
+
+    Component {
+        id: apps
+        AppPicker { onDismissed: picker.active = false }
+    }
+
+    IpcHandler {
+        target: "apps"
+
+        function toggle(): void {
+            picker.toggle(apps);
+        }
+    }
 
     // `qs ipc call bar toggle`, e.g. bound to the old waybar toggle key.
     IpcHandler {
