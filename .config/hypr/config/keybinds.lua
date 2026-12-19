@@ -112,28 +112,28 @@ hl.bind(mainMod .. " + Grave", hl.dsp.group.next(), { desc = "Switches to the ne
 hl.bind(mainMod .. " + SHIFT + Grave", hl.dsp.group.prev(), { desc = "Switches to the previous window in the group" })
 
 -- ======= Gestures =======
+-- 4-finger horizontal: workspace swipe (distance / new-workspace behavior is in variables.lua)
+-- 3-finger up / left / right: play-pause / next / previous
+-- `finish` skips swipes the touchpad cancels, which the one-shot callback still runs.
+local function mediaGesture(direction, command)
+	hl.gesture({
+		fingers = 3,
+		direction = direction,
+		action = {
+			finish = function(event)
+				if event.cancelled then
+					return
+				end
+				player(command)
+			end,
+		},
+	})
+end
+
 hl.gesture({ fingers = 4, direction = "horizontal", action = "workspace" })
-hl.gesture({
-	fingers = 3,
-	direction = "up",
-	action = function()
-		player("play-pause")
-	end,
-})
-hl.gesture({
-	fingers = 3,
-	direction = "left",
-	action = function()
-		player("next")
-	end,
-})
-hl.gesture({
-	fingers = 3,
-	direction = "right",
-	action = function()
-		player("previous")
-	end,
-})
+mediaGesture("up", "play-pause")
+mediaGesture("left", "next")
+mediaGesture("right", "previous")
 
 -- ======= Volume Control =======
 hl.bind(

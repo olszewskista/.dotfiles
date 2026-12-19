@@ -2,20 +2,19 @@
 -- ┃                     Media Player Control                    ┃
 -- ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
-local function spotifyRunning()
-	for _, w in ipairs(hl.get_windows()) do
-		if w.class:lower() == "spotify" then
-			return true
-		end
-	end
-	return false
-end
+-- Spotify keeps its MPRIS player after the window is closed. A window
+-- check misses that case, and a bare `playerctl` then controls whichever
+-- player is listed first (browsers register ahead of Spotify).
+local SPOTIFY_PLAYER = "spotify"
 
---- Run playerctl, targeting Spotify when its window is open.
----@param ... string playerctl arguments (e.g. "play-pause", "next", "previous")
-local function player(...)
-	local args = table.concat({ ... }, " ")
-	local cmd = spotifyRunning() and ("playerctl -p spotify " .. args) or ("playerctl " .. args)
+local function player(command)
+	local cmd = string.format(
+		"if playerctl -l 2>/dev/null | grep -Eiq '^%s(\\..*)?$'; then playerctl -p %s %s; else playerctl %s; fi",
+		SPOTIFY_PLAYER,
+		SPOTIFY_PLAYER,
+		command,
+		command
+	)
 	hl.exec_cmd(cmd)
 end
 
