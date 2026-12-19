@@ -31,7 +31,7 @@ local appKeybinds = {
 	T = { "kitty" },
 	E = { "nautilus", "org.gnome.Nautilus" },
 	F = { "helium-browser", "helium" },
-	C = { "code" },
+	C = { "code", "com.microsoft.VSCode" },
 	N = { "obsidian", "md.obsidian.Obsidian" },
 	S = { "spotify-launcher", "Spotify", singleInstance = true },
 	B = { "brave", "brave-browser" },
