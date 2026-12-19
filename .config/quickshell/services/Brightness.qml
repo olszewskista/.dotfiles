@@ -13,10 +13,33 @@ Singleton {
     readonly property bool available: device.length > 0 && max > 0
     readonly property real level: max > 0 ? current / max : 0
 
-    function change(steps: int) {
-        const amount = `${Math.abs(steps) * 5}%${steps > 0 ? "+" : "-"}`;
-        Quickshell.execDetached(["brightnessctl", "-q", "set", amount]);
-        refreshTimer.restart();
+    signal adjusted()
+
+    function change(steps: int): void {
+        writer.pending += steps;
+        writer.flush();
+    }
+
+    Process {
+        id: writer
+        property int pending: 0
+
+        function flush(): void {
+            if (running || !pending)
+                return;
+            const amount = `${Math.abs(pending) * 5}%${pending > 0 ? "+" : "-"}`;
+            pending = 0;
+            command = ["brightnessctl", "-q", "-c", "backlight", "set", amount];
+            running = true;
+        }
+
+        onExited: code => {
+            if (code === 0) {
+                currentFile.reload();
+                root.adjusted();
+            }
+            flush();
+        }
     }
 
     Process {
@@ -38,7 +61,7 @@ Singleton {
         onLoaded: root.current = parseInt(text())
     }
 
-    // sysfs doesn't emit inotify events, so external changes (keybinds) are polled.
+    // Keep the bar in sync with hypridle without showing the OSD on idle or wake.
     Timer {
         interval: 1000
         repeat: true
@@ -46,9 +69,4 @@ Singleton {
         onTriggered: currentFile.reload()
     }
 
-    Timer {
-        id: refreshTimer
-        interval: 120
-        onTriggered: currentFile.reload()
-    }
 }

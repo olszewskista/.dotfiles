@@ -12,6 +12,7 @@ ShellRoot {
     property bool barVisible: true
 
     LogoutMenu {}
+    Osd {}
 
     LazyLoader {
         id: picker

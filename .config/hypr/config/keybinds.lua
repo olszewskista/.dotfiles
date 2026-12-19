@@ -11,15 +11,14 @@ local mainMod = "SUPER"
 local hyprMod = "SUPER + CTRL"
 
 local function launchApp(exec, class)
-	local windows = hl.get_windows({ class = class or exec })
-	local w = windows[1]
-
-	if not w then
-		hl.exec_cmd(exec)
-		return
+	local target = (class or exec):lower()
+	for _, w in ipairs(hl.get_windows()) do
+		if w.class:lower() == target then
+			hl.dispatch(hl.dsp.focus({ window = w }))
+			return
+		end
 	end
-
-	hl.dispatch(hl.dsp.focus({ window = w }))
+	hl.exec_cmd(exec)
 end
 
 -- https://wiki.hyprland.org/Configuring/Basics/Binds/
@@ -30,7 +29,7 @@ end
 local appKeybinds = {
 	T = { "kitty" },
 	E = { "nautilus", "org.gnome.Nautilus" },
-	F = { "helium-browser", "helium" },
+	F = { defaults.browser, "helium" },
 	C = { "code", "com.microsoft.VSCode" },
 	N = { "obsidian", "md.obsidian.Obsidian" },
 	S = { "spotify-launcher", "Spotify", singleInstance = true },
@@ -140,28 +139,25 @@ mediaGesture("up", "play-pause")
 mediaGesture("left", "next")
 mediaGesture("right", "previous")
 
--- ======= Volume Control =======
-hl.bind(
-	"XF86AudioRaiseVolume",
-	hl.dsp.exec_cmd(
-		[[pactl set-sink-volume @DEFAULT_SINK@ +5% && pactl get-sink-volume @DEFAULT_SINK@ | grep -oP '\d+(?=%)' | awk '{if($1>100) system("pactl set-sink-volume @DEFAULT_SINK@ 100%")}' && pactl get-sink-volume @DEFAULT_SINK@ | grep -oP '\d+(?=%)' | awk '{print $1}' | head -1 > /tmp/$HYPRLAND_INSTANCE_SIGNATURE.wob]]
-	),
-	{ locked = true, repeating = true, desc = "Raise Volume" }
-)
-hl.bind(
-	"XF86AudioLowerVolume",
-	hl.dsp.exec_cmd(
-		[[pactl set-sink-volume @DEFAULT_SINK@ -5% && pactl get-sink-volume @DEFAULT_SINK@ | grep -oP '\d+(?=%)' | awk '{print $1}' | head -1 > /tmp/$HYPRLAND_INSTANCE_SIGNATURE.wob]]
-	),
-	{ locked = true, repeating = true, desc = "Lower Volume" }
-)
-hl.bind(
-	"XF86AudioMute",
-	hl.dsp.exec_cmd(
-		[[amixer sset Master toggle | sed -En '/\[on\]/ s/.*\[([0-9]+)%\].*/\1/ p; /\[off\]/ s/.*/0/p' | head -1 > /tmp/$HYPRLAND_INSTANCE_SIGNATURE.wob]]
-	),
-	{ locked = true, repeating = true, desc = "Mute audio" }
-)
+-- ======= Volume and brightness =======
+-- Keep hardware keys functional when Quickshell is not running.
+local function osdKey(key, action, fallback, desc, repeating)
+	hl.bind(key, hl.dsp.exec_cmd("qs ipc call osd " .. action .. " || " .. fallback), {
+		locked = true,
+		repeating = repeating,
+		desc = desc,
+	})
+end
+
+osdKey("XF86AudioRaiseVolume", "volume 1", "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+", "Raise volume", true)
+osdKey("XF86AudioLowerVolume", "volume -1", "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%-", "Lower volume", true)
+osdKey("XF86AudioMute", "mute", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", "Toggle mute", false)
+osdKey("XF86MonBrightnessUp", "brightness 1", "brightnessctl -c backlight set +5%", "Raise brightness", true)
+osdKey("XF86MonBrightnessDown", "brightness -1", "brightnessctl -c backlight set 5%-", "Lower brightness", true)
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), {
+	locked = true,
+	desc = "Toggle microphone mute",
+})
 
 -- ======= Playback Control =======
 hl.bind("XF86AudioPlay", function()
@@ -174,22 +170,6 @@ hl.bind("XF86AudioPrev", function()
 	player("previous")
 end, { locked = true, desc = "Previous track" })
 
--- ======= Screen Brightness =======
-hl.bind(
-	"XF86MonBrightnessUp",
-	hl.dsp.exec_cmd(
-		[[brightnessctl set +5% | sed -En 's/.*\(([0-9]+)%\).*/\1/p' > /tmp/$HYPRLAND_INSTANCE_SIGNATURE.wob]]
-	),
-	{ repeating = true, locked = true }
-)
-hl.bind(
-	"XF86MonBrightnessDown",
-	hl.dsp.exec_cmd(
-		[[brightnessctl set 5%- | sed -En 's/.*\(([0-9]+)%\).*/\1/p' > /tmp/$HYPRLAND_INSTANCE_SIGNATURE.wob]]
-	),
-	{ repeating = true, locked = true }
-)
-
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("deepin-calculator"), { desc = "Runs the calculator application" })
 hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("qs ipc call bar toggle || qs -d"))
 
@@ -199,10 +179,7 @@ local function toggleLaptopScreen()
 	local laptopOutput = "eDP-1"
 	local mon = hl.get_monitor(laptopOutput)
 
-	if mon then
-		hl.notification.create({ text = tostring(mon), duration = 1000 })
-		hl.monitor({ output = laptopOutput, disabled = true })
-	else
+	if not mon or not mon.enabled then
 		hl.monitor({
 			output = laptopOutput,
 			mode = "preferred",
@@ -210,10 +187,20 @@ local function toggleLaptopScreen()
 			scale = 1.6,
 			disabled = false,
 		})
+		return
 	end
+
+	for _, other in ipairs(hl.get_monitors()) do
+		if other.name ~= laptopOutput and other.enabled and other.dpms_status and not other.is_mirror then
+			hl.monitor({ output = laptopOutput, disabled = true })
+			return
+		end
+	end
+
+	hl.notification.create({ text = "No other active display. Keeping the laptop screen on.", timeout = 2000 })
 end
 
-hl.bind(mainMod .. " + SHIFT + Backspace", toggleLaptopScreen, { locked = true, desc = "Toggle on/off laptop screen" })
+hl.bind(mainMod .. " + SHIFT + Backspace", toggleLaptopScreen, { desc = "Toggle laptop screen" })
 
 -- ======= Window Actions =======
 

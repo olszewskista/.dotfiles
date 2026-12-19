@@ -39,6 +39,8 @@ Singleton {
     readonly property string volumeLow: String.fromCodePoint(0xf057f)
     readonly property string volumeMute: String.fromCodePoint(0xf075f)
     readonly property string headphones: String.fromCodePoint(0xf02cb)
+    readonly property string microphone: String.fromCodePoint(0xf036c)
+    readonly property string microphoneOff: String.fromCodePoint(0xf036d)
 
     readonly property string clock: String.fromCodePoint(0xf0954)
     readonly property string chevronLeft: String.fromCodePoint(0xf0141)
