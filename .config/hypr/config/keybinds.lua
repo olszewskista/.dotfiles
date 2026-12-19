@@ -35,7 +35,7 @@ local appKeybinds = {
 	N = { "obsidian", "md.obsidian.Obsidian" },
 	S = { "spotify-launcher", "Spotify", singleInstance = true },
 	B = { "brave", "brave-browser" },
-	A = { "t3code", "com.t3tools.T3Code" },
+	A = { "t3code", "com.t3tools.T3Code", singleInstance = true },
 }
 
 for k, v in pairs(appKeybinds) do
@@ -59,7 +59,12 @@ for k, v in pairs(appKeybinds) do
 	)
 end
 
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(defaults.capturing), { desc = "Screen capture selection" })
+hl.bind(
+	mainMod .. " + SHIFT + S",
+	hl.dsp.exec_cmd('region=$(slurp) && ' .. defaults.capturing .. ' --region "$region" --action copy'),
+	{ desc = "Copy screen selection to clipboard" }
+)
+hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd(defaults.capturing), { desc = "Capture and annotate screenshot" })
 hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { desc = "Closes (not kill) current window" })
 hl.bind(
 	mainMod .. " + RETURN",

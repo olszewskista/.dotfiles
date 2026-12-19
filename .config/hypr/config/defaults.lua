@@ -7,7 +7,7 @@ local defaults = {
     terminal    = "kitty",
     applauncher = "qs ipc call apps toggle",
     idlehandler = "hypridle",
-    capturing   = 'grim -g "$(slurp)" - | swappy -f -',
+    capturing   = "hyprscreenshot",
     browser     = "helium-browser",
     editor      = "code",
 }
