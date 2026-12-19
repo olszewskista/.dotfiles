@@ -49,10 +49,11 @@ end
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("deepin-calculator"), { desc = "Apps: Open calculator" })
 
 -- Create Kitty only when the workspace is first opened or its shell has exited.
-hl.workspace_rule({
-	workspace = "special:dropdown",
-	on_created_empty = defaults.terminal .. " --class kitty-dropdown --directory ~ -o background_opacity=0.92",
-})
+hl.on("workspace.created", function(workspace)
+	if workspace.name == "special:dropdown" and workspace.is_empty then
+		hl.exec_cmd(defaults.terminal .. " --class kitty-dropdown --directory ~ -o background_opacity=0.92")
+	end
+end)
 hl.bind(mainMod .. " + D", hl.dsp.workspace.toggle_special("dropdown"), { desc = "Apps: Toggle dropdown terminal" })
 
 -- ======= Screenshots and session =======
