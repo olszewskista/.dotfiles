@@ -5,6 +5,7 @@ import Quickshell.Io
 import QtQuick
 import qs.bar
 import qs.components
+import qs.services
 
 ShellRoot {
     id: root
@@ -52,6 +53,14 @@ ShellRoot {
 
         function toggle(): void {
             picker.toggle(apps);
+        }
+    }
+
+    IpcHandler {
+        target: "spotify"
+
+        function toggle(): void {
+            Spotify.toggleWindow();
         }
     }
 

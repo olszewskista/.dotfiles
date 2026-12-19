@@ -113,28 +113,29 @@ hl.bind(mainMod .. " + Grave", hl.dsp.group.next(), { desc = "Switches to the ne
 hl.bind(mainMod .. " + SHIFT + Grave", hl.dsp.group.prev(), { desc = "Switches to the previous window in the group" })
 
 -- ======= Gestures =======
--- 4-finger horizontal: workspace swipe (distance / new-workspace behavior is in variables.lua)
--- 3-finger up / left / right: play-pause / next / previous
 -- `finish` skips swipes the touchpad cancels, which the one-shot callback still runs.
-local function mediaGesture(direction, command)
+local function swipe(fingers, direction, callback)
 	hl.gesture({
-		fingers = 3,
+		fingers = fingers,
 		direction = direction,
 		action = {
 			finish = function(event)
-				if event.cancelled then
-					return
+				if not event.cancelled then
+					callback()
 				end
-				player(command)
 			end,
 		},
 	})
 end
 
+swipe(3, "up", function() player("play-pause") end)
+swipe(3, "left", function() player("next") end)
+swipe(3, "right", function() player("previous") end)
+swipe(3, "down", function() hl.exec_cmd("qs ipc call spotify toggle") end)
+
 hl.gesture({ fingers = 4, direction = "horizontal", action = "workspace" })
-mediaGesture("up", "play-pause")
-mediaGesture("left", "next")
-mediaGesture("right", "previous")
+swipe(4, "up", function() hl.exec_cmd(defaults.applauncher) end)
+swipe(4, "down", function() hl.dispatch(hl.dsp.workspace.toggle_special("dropdown")) end)
 
 -- ======= Volume and brightness =======
 -- Keep hardware keys functional when Quickshell is not running.
