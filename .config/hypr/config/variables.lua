@@ -69,6 +69,7 @@ hl.config({
     -- https://wiki.hyprland.org/Configuring/Basics/Variables/#render
     render = {
         direct_scanout = true,
+        cm_auto_hdr = 0,
     },
 
     -- See https://wiki.hyprland.org/Configuring/Layouts/Dwindle-Layout/ for more
