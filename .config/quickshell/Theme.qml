@@ -3,6 +3,7 @@ pragma Singleton
 import Quickshell
 import QtQuick
 
+// After editing the palette, run python3 ~/.config/hypr/scripts/sync-theme.py --apply.
 // Neutral graphite surfaces with a muted, evenly-weighted set of hues for icons.
 // Hues share roughly the same lightness and saturation so no single module shouts.
 Singleton {

@@ -11,14 +11,19 @@ hl.config({
 
         -- https://wiki.hyprland.org/Configuring/Basics/Variables/#blur
         blur = {
-            size = 10,
-            passes = 3, -- more passes = more resource intensive
+            size = 6,
+            passes = 3,
             xray = true,
         },
 
         -- https://wiki.hyprland.org/Configuring/Basics/Variables/#shadow
         shadow = {
-            enabled = false,
+            enabled = true,
+            range = 16,
+            render_power = 3,
+            offset = { 0, 3 },
+            color = "rgba(00000055)",
+            color_inactive = "rgba(00000033)",
         },
     },
 })

@@ -1,11 +1,17 @@
 max-visible=10
 layer=top
-font=Sarasa UI SC 10
-background-color=#4c566add
-text-color=#d8dee9
-border-color=#434c5e
-border-radius=7
+font=JetBrainsMono Nerd Font Propo 10
+background-color=#18181af2
+text-color=#ededef
+border-color=#3f3f43
+border-size=1
+border-radius=12
+padding=12
+progress-color=over #8eaae640
 max-icon-size=48
 default-timeout=10000
 anchor=top-right
 margin=20
+
+[urgency=critical]
+border-color=#e8817f

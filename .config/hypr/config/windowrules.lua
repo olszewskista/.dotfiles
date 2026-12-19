@@ -41,21 +41,24 @@ hl.window_rule({
 	size = "960 540",
 })
 
--- Floating windows
-hl.window_rule({ match = { float = true, workspace = "w[fv1-10]" }, border_size = 2, rounding = 8 })
-local spotify = "^[Ss]potify$"
+-- Keep the tiled grid flat. Only dialogs and floating windows cast shadows.
+hl.window_rule({ match = { float = false }, no_shadow = true })
 hl.window_rule({
-	match = { float = true, workspace = "w[fv1-10]", class = "negative:" .. spotify },
-	border_color = colors.cachylblue,
+	match = { float = true },
+	border_size = 2,
+	rounding = 12,
+	animation = "popin 90%",
 })
+hl.window_rule({ match = { float = true, focus = true }, border_color = colors.teal })
 hl.window_rule({
-	match = { class = spotify },
+	match = { class = "^[Ss]potify$" },
 	float = true,
 	center = true,
 	size = "(monitor_w*0.8) (monitor_h*0.8)",
 	min_size = "(monitor_w*0.8) (monitor_h*0.8)",
-	border_color = colors.cachydgreen,
 })
+hl.window_rule({ match = { class = "^[Ss]potify$", focus = true }, border_color = colors.spotify })
+
 local dropdownWidth, dropdownHeight = 0.8, 0.75
 hl.window_rule({
 	match = { class = "^kitty-dropdown$" },
@@ -64,8 +67,6 @@ hl.window_rule({
 	center = true,
 	size = string.format("(monitor_w*%s) (monitor_h*%s)", dropdownWidth, dropdownHeight),
 	rounding = 14,
-	border_size = 2,
-	border_color = "rgba(80c8b4ff)",
 	animation = "slide top",
 })
 
@@ -87,7 +88,26 @@ end)
 -- Hide borders for a single tiled window or fullscreen workspace.
 hl.window_rule({ match = { float = false, workspace = "w[tv1]" }, border_size = 0 })
 hl.window_rule({ match = { float = false, workspace = "f[1]" }, border_size = 0 })
---
+
+-- Hyprland exposes urgency as an event rather than a window rule matcher.
+hl.on("window.urgent", function(w)
+	if w and not w.active then
+		hl.dispatch(hl.dsp.window.tag({ window = w, tag = "+attention" }))
+	end
+end)
+hl.on("window.active", function(w)
+	if not w then
+		return
+	end
+	for _, tag in ipairs(w.tags) do
+		if tag == "attention" then
+			hl.dispatch(hl.dsp.window.tag({ window = w, tag = "-attention" }))
+			break
+		end
+	end
+end)
+hl.window_rule({ match = { tag = "attention", focus = false }, border_color = colors.red })
+
 -- ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 -- ┃                     Layer Rules                              ┃
 -- ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛

@@ -3,6 +3,7 @@
 -- ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
 local colors = require("config.colors")
+local font = "JetBrainsMono Nerd Font Propo"
 
 -- Variables wiki https://wiki.hyprland.org/Configuring/Basics/Variables/
 
@@ -12,8 +13,8 @@ hl.config({
         gaps_in = 0,
         gaps_out = 0,
         border_size = 1,
-        ["col.active_border"] = colors.cachylgreen,
-        ["col.inactive_border"] = colors.cachymblue,
+        ["col.active_border"] = colors.blue,
+        ["col.inactive_border"] = colors.surface1,
         layout = "dwindle", -- master|dwindle
 
         -- https://wiki.hyprland.org/Configuring/Basics/Variables/#snap
@@ -31,39 +32,49 @@ hl.config({
 
     -- https://wiki.hyprland.org/Configuring/Basics/Variables/#group
     group = {
-        ["col.border_active"] = colors.cachydgreen,
-        ["col.border_inactive"] = colors.cachylgreen,
-        ["col.border_locked_active"] = colors.cachymgreen,
-        ["col.border_locked_inactive"] = colors.cachydblue,
+        ["col.border_active"] = colors.blue,
+        ["col.border_inactive"] = colors.surface1,
+        ["col.border_locked_active"] = colors.orange,
+        ["col.border_locked_inactive"] = colors.surface1,
         drag_into_group = 2,
 
         -- https://wiki.hyprland.org/Configuring/Basics/Variables/#groupbar
         groupbar = {
-            font_family = "Fira Sans",
-            text_color = colors.cachydblue,
-            ["col.active"] = colors.cachylgreen,
-            ["col.inactive"] = colors.cachydgreen,
-            ["col.locked_active"] = colors.cachymgreen,
-            ["col.locked_inactive"] = colors.cachydblue,
+            font_family = font,
             font_size = 12,
-            gradients = true,
             font_weight_active = "bold",
+            height = 20,
+            gaps_in = 2,
+            gaps_out = 1,
+            text_padding = 8,
+            indicator_height = 0,
+            gradients = true,
+            gradient_rounding = 6,
+            gradient_round_only_edges = false,
+            text_color = colors.crust,
+            text_color_inactive = colors.subtext1,
+            text_color_locked_active = colors.crust,
+            text_color_locked_inactive = colors.orange,
+            ["col.active"] = colors.blue,
+            ["col.inactive"] = colors.surface0,
+            ["col.locked_active"] = colors.orange,
+            ["col.locked_inactive"] = colors.base,
         },
     },
 
     -- https://wiki.hyprland.org/Configuring/Basics/Variables/#misc
     misc = {
-        font_family = "Fira Sans",
-        splash_font_family = "Fira Sans",
+        font_family = font,
+        splash_font_family = font,
         disable_hyprland_logo = true,
-        ["col.splash"] = colors.cachylgreen,
-        background_color = colors.cachydblue,
+        ["col.splash"] = colors.text,
+        background_color = colors.crust,
         enable_swallow = true,
         swallow_regex = "^(cachy-browser|firefox|nautilus|nemo|thunar|btrfs-assistant.)$",
         focus_on_activate = true,
         vrr = 2,
         key_press_enables_dpms = true,
-        animate_manual_resizes = true,
+        animate_manual_resizes = false,
     },
 
     -- https://wiki.hyprland.org/Configuring/Basics/Variables/#render
