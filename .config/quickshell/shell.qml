@@ -19,33 +19,34 @@ ShellRoot {
         id: picker
 
         function toggle(view: Component): void {
-            const close = active && component === view;
-            active = false;
-            if (!close) {
-                component = view;
-                active = true;
+            if (active && component === view && !item.closing) {
+                item.dismissed();
+                return;
             }
+            active = false;
+            component = view;
+            active = true;
         }
     }
 
     Component {
         id: apps
-        AppPicker { onDismissed: picker.active = false }
+        AppPicker { onFadeOutFinished: picker.active = false }
     }
 
     Component {
         id: clipboard
-        ClipboardPicker { onDismissed: picker.active = false }
+        ClipboardPicker { onFadeOutFinished: picker.active = false }
     }
 
     Component {
         id: emoji
-        EmojiPicker { onDismissed: picker.active = false }
+        EmojiPicker { onFadeOutFinished: picker.active = false }
     }
 
     Component {
         id: wallpaper
-        WallpaperPicker { onDismissed: picker.active = false }
+        WallpaperPicker { onFadeOutFinished: picker.active = false }
     }
 
     IpcHandler {

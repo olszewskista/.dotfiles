@@ -8,8 +8,10 @@ PanelWindow {
     id: root
 
     signal dismissed()
+    signal fadeOutFinished()
     signal chosen(var entry)
 
+    property bool closing: false
     required property string placeholder
     required property Component leading
     property string emptyText: "No matching entries"
@@ -40,8 +42,36 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "quickshell:picker"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+    WlrLayershell.keyboardFocus: closing ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
+    mask: closing ? emptyRegion : null
+    Region { id: emptyRegion }
     color: "transparent"
+
+    // Fade the live surface so Hyprland keeps blurring the window underneath.
+    contentItem.enabled: !closing
+    contentItem.opacity: 0
+    Component.onCompleted: fade.start()
+    onDismissed: {
+        if (closing)
+            return;
+        closing = true;
+        fade.stop();
+        fade.to = 0;
+        fade.start();
+    }
+
+    NumberAnimation {
+        id: fade
+        target: root.contentItem
+        property: "opacity"
+        to: 1
+        duration: Theme.animFast
+        easing.type: Easing.OutCubic
+        onFinished: {
+            if (root.closing)
+                root.fadeOutFinished();
+        }
+    }
 
     function move(step: int): void {
         if (!list.count)

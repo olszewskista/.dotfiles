@@ -116,5 +116,6 @@ hl.window_rule({ match = { tag = "attention", focus = false }, border_color = co
 hl.layer_rule({ match = { namespace = "logout_dialog" }, no_anim = true, blur = true, ignore_alpha = 0.01 })
 hl.layer_rule({ match = { namespace = "quickshell:logout-backdrop" }, no_anim = true, blur = true })
 hl.layer_rule({ match = { namespace = "quickshell:bar" }, animation = "slide down", blur = true, blur_popups = true, ignore_alpha = 0.2 })
-hl.layer_rule({ match = { namespace = "quickshell:picker" }, blur = true, ignore_alpha = 0.2 })
+-- The layer fade briefly shows blurred wallpaper instead of the window underneath.
+hl.layer_rule({ match = { namespace = "quickshell:picker" }, no_anim = true, blur = true, ignore_alpha = 0.2 })
 hl.layer_rule({ match = { namespace = "quickshell:osd" }, no_anim = true, blur = true, ignore_alpha = 0.2 })
