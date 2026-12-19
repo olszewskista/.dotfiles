@@ -5,21 +5,11 @@
 local config = require("config.defaults")
 local defaults = config.defaults
 local player = require("scripts.player").player
+local switchApp = require("scripts.switch_app")
 local HOME = os.getenv("HOME")
 
 local mainMod = "SUPER"
 local hyprMod = "SUPER + CTRL"
-
-local function launchApp(exec, class)
-	local target = (class or exec):lower()
-	for _, w in ipairs(hl.get_windows()) do
-		if w.class:lower() == target then
-			hl.dispatch(hl.dsp.focus({ window = w }))
-			return
-		end
-	end
-	hl.exec_cmd(exec)
-end
 
 -- https://wiki.hyprland.org/Configuring/Basics/Binds/
 
@@ -42,8 +32,8 @@ for k, v in pairs(appKeybinds) do
 		hl.bind(mainMod .. " + SHIFT + " .. k, hl.dsp.exec_cmd(v[1]), { desc = "Opens your preferred " .. k })
 	end
 	hl.bind(mainMod .. " + " .. k, function()
-		launchApp(v[1], v[2])
-	end, { desc = "Open or go to your preferred " .. k })
+		switchApp(v[1], v[2])
+	end, { desc = "Launch or cycle " .. (v[2] or v[1]) .. " windows" })
 	hl.bind(
 		hyprMod .. " + " .. k,
 		hl.dsp.exec_cmd(v[1], {

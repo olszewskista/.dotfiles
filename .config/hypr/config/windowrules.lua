@@ -7,6 +7,8 @@ local colors = require("config.colors")
 -- Windows Rules https://wiki.hyprland.org/Configuring/Basics/Window-Rules/
 
 -- Utilities and dialogs
+hl.window_rule({ match = { modal = true }, tag = "+skip-cycle" })
+hl.window_rule({ match = { initial_title = "^(termfilechooser|Open File|Save File)$" }, tag = "+skip-cycle" })
 hl.window_rule({ match = { class = "^(org[.]pulseaudio[.]pavucontrol|blueman-manager|zenity)$" }, float = true })
 hl.window_rule({ match = { class = "^$", title = "^(Save|Open) File$" }, float = true })
 hl.window_rule({
@@ -20,6 +22,7 @@ hl.window_rule({
 hl.window_rule({
 	match = { class = "kitty", title = "termfilechooser" },
 	float = true,
+	tag = "+skip-cycle",
 	size = "(monitor_w*0.6) (monitor_h*0.6)",
 })
 -- Blender's file browser maps as "File Browser", then retitles to "Blender File View",
@@ -34,6 +37,7 @@ hl.window_rule({
 hl.window_rule({
 	match = { title = "^(Picture-in-Picture|Picture in picture)$" },
 	float = true,
+	tag = "+skip-cycle",
 	size = "960 540",
 })
 
