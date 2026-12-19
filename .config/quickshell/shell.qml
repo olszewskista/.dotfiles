@@ -29,11 +29,24 @@ ShellRoot {
         AppPicker { onDismissed: picker.active = false }
     }
 
+    Component {
+        id: clipboard
+        ClipboardPicker { onDismissed: picker.active = false }
+    }
+
     IpcHandler {
         target: "apps"
 
         function toggle(): void {
             picker.toggle(apps);
+        }
+    }
+
+    IpcHandler {
+        target: "clipboard"
+
+        function toggle(): void {
+            picker.toggle(clipboard);
         }
     }
 

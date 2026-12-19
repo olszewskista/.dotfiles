@@ -85,7 +85,9 @@ hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(defaults.applauncher), { desc = "
 hl.bind(mainMod .. " + PERIOD", hl.dsp.exec_cmd("rofi -modi emoji -show emoji"), { desc = "Show emoji" })
 hl.bind(
 	mainMod .. " + V",
-	hl.dsp.exec_cmd("cliphist list | rofi -dmenu | cliphist decode | wl-copy"),
+	hl.dsp.exec_cmd([[qs ipc call clipboard toggle || (
+		choice=$(cliphist list | rofi -dmenu -no-custom) && printf '%s' "$choice" | cliphist decode | wl-copy
+	)]]),
 	{ desc = "Clipboard" }
 )
 hl.bind(

@@ -46,6 +46,9 @@ Singleton {
 
     readonly property string search: String.fromCodePoint(0xf0349)
     readonly property string enter: String.fromCodePoint(0xf0311)
+    readonly property string textLines: String.fromCodePoint(0xf0262)
+    readonly property string link: String.fromCodePoint(0xf0339)
+    readonly property string folder: String.fromCodePoint(0xf0256)
 
     function pick(list: var, fraction: real): string {
         const i = Math.round(Math.max(0, Math.min(1, fraction)) * (list.length - 1));
