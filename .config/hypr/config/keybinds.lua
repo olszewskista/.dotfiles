@@ -14,66 +14,53 @@ local hyprMod = "SUPER + CTRL"
 -- https://wiki.hyprland.org/Configuring/Basics/Binds/
 
 -- ======= Apps =======
--- { exec, class?, singleInstance? }
--- singleInstance = true skips the mainMod + SHIFT bind that always opens a new instance
+-- Quickshell groups the live bindings by the category before the colon.
 local appKeybinds = {
-	T = { "kitty" },
-	E = { "nautilus", "org.gnome.Nautilus" },
-	F = { defaults.browser, "helium" },
-	C = { "code", "com.microsoft.VSCode" },
-	N = { "obsidian", "md.obsidian.Obsidian" },
-	S = { "spotify-launcher", "Spotify", singleInstance = true },
-	B = { "brave", "brave-browser" },
-	A = { "t3code", "com.t3tools.T3Code", singleInstance = true },
+	{ key = "T", name = "Kitty", exec = defaults.terminal },
+	{ key = "E", name = "Nautilus", exec = defaults.filemanager, class = "org.gnome.Nautilus" },
+	{ key = "F", name = "Helium", exec = defaults.browser, class = "helium" },
+	{ key = "C", name = "VS Code", exec = "code", class = "com.microsoft.VSCode" },
+	{ key = "N", name = "Obsidian", exec = "obsidian", class = "md.obsidian.Obsidian" },
+	{ key = "S", name = "Spotify", exec = "spotify-launcher", class = "Spotify", singleInstance = true },
+	{ key = "B", name = "Brave", exec = "brave", class = "brave-browser" },
+	{ key = "A", name = "T3 Code", exec = "t3code", class = "com.t3tools.T3Code", singleInstance = true },
 }
 
-for k, v in pairs(appKeybinds) do
-	if not v.singleInstance then
-		hl.bind(mainMod .. " + SHIFT + " .. k, hl.dsp.exec_cmd(v[1]), { desc = "Opens your preferred " .. k })
+for _, app in ipairs(appKeybinds) do
+	hl.bind(mainMod .. " + " .. app.key, function()
+		switchApp(app.exec, app.class)
+	end, { desc = "Apps: Launch or cycle " .. app.name })
+	if not app.singleInstance then
+		hl.bind(mainMod .. " + SHIFT + " .. app.key, hl.dsp.exec_cmd(app.exec), {
+			desc = "Apps: Open new " .. app.name .. " window",
+		})
 	end
-	hl.bind(mainMod .. " + " .. k, function()
-		switchApp(v[1], v[2])
-	end, { desc = "Launch or cycle " .. (v[2] or v[1]) .. " windows" })
 	hl.bind(
-		hyprMod .. " + " .. k,
-		hl.dsp.exec_cmd(v[1], {
+		hyprMod .. " + " .. app.key,
+		hl.dsp.exec_cmd(app.exec, {
 			float = true,
 			center = true,
 			size = "(monitor_w*0.75) (monitor_h*0.75)",
-			-- Apps that restore a maximized window (kitty does) ignore `size`
-			-- unless the client maximize/fullscreen request is suppressed.
-			-- suppress_event = "maximize fullscreen fullscreenoutput",
 		}),
-		{ desc = "Opens as float" .. k }
+		{ desc = "Apps: Open " .. app.name .. " as floating" }
 	)
 end
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("deepin-calculator"), { desc = "Apps: Open calculator" })
 
 -- Create Kitty only when the workspace is first opened or its shell has exited.
 hl.workspace_rule({
 	workspace = "special:dropdown",
 	on_created_empty = defaults.terminal .. " --class kitty-dropdown --directory ~ -o background_opacity=0.92",
 })
-hl.bind(mainMod .. " + D", hl.dsp.workspace.toggle_special("dropdown"), { desc = "Toggle dropdown terminal" })
+hl.bind(mainMod .. " + D", hl.dsp.workspace.toggle_special("dropdown"), { desc = "Apps: Toggle dropdown terminal" })
 
+-- ======= Screenshots and session =======
 hl.bind(
 	mainMod .. " + SHIFT + S",
 	hl.dsp.exec_cmd('region=$(slurp) && ' .. defaults.capturing .. ' --region "$region" --action copy'),
-	{ desc = "Copy screen selection to clipboard" }
+	{ desc = "System: Copy screenshot region to clipboard" }
 )
-hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd(defaults.capturing), { desc = "Capture and annotate screenshot" })
-hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { desc = "Closes (not kill) current window" })
-hl.bind(
-	mainMod .. " + RETURN",
-	hl.dsp.window.float({ action = "toggle" }),
-	{ desc = "Switches current window between floating and tiling mode" }
-)
-hl.bind(
-	"ALT + RETURN",
-	hl.dsp.window.fullscreen({ action = "toggle" }),
-	{ desc = "Toggles current window fullscreen mode" }
-)
-
-hl.bind(mainMod .. " + Backslash", hl.dsp.layout("togglesplit"), { desc = "Toggles current window split mode" })
+hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd(defaults.capturing), { desc = "System: Capture and annotate screenshot" })
 hl.bind(mainMod .. " + Backspace", function()
 	-- wlogout takes screen margins in logical pixels, not a popup size.
 	local monitor = hl.get_active_monitor()
@@ -84,58 +71,58 @@ hl.bind(mainMod .. " + Backspace", function()
 	local x = math.max(0, math.floor((width / monitor.scale - 480) / 2 + 0.5))
 	local y = math.max(0, math.floor((height / monitor.scale - 244) / 2 + 0.5))
 	hl.exec_cmd(string.format("qs ipc call logout open %d %d || wlogout -L %d -R %d -T %d -B %d", x, y, x, x, y, y))
-end, { desc = "Logout screen" })
-
--- ======= Snappy =======
-
-hl.bind("ALT + Tab", hl.dsp.exec_cmd("snappy-switcher next --mod alt"))
-
+end, { desc = "System: Open logout menu" })
+hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("qs ipc call bar toggle || qs -d"), { desc = "System: Toggle Quickshell bar" })
 
 -- ======= Quickshell pickers =======
-hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(defaults.applauncher), { desc = "Apps and windows" })
-hl.bind(mainMod .. " + PERIOD", hl.dsp.exec_cmd("qs ipc call emoji toggle || rofi -modi emoji -show emoji -emoji-mode copy"), { desc = "Show emoji" })
+hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(defaults.applauncher), { desc = "Pickers: Search apps and windows" })
+hl.bind(mainMod .. " + SLASH", hl.dsp.exec_cmd("qs ipc call shortcuts toggle"), { desc = "Pickers: Search shortcuts and gestures" })
+hl.bind(mainMod .. " + PERIOD", hl.dsp.exec_cmd("qs ipc call emoji toggle || rofi -modi emoji -show emoji -emoji-mode copy"), { desc = "Pickers: Search emoji" })
 hl.bind(
 	mainMod .. " + V",
 	hl.dsp.exec_cmd([[qs ipc call clipboard toggle || (
 		choice=$(cliphist list | rofi -dmenu -no-custom) && printf '%s' "$choice" | cliphist decode | wl-copy
 	)]]),
-	{ desc = "Clipboard" }
+	{ desc = "Pickers: Search clipboard history" }
 )
 hl.bind(
 	mainMod .. " + SHIFT + W",
 	hl.dsp.exec_cmd("qs ipc call wallpaper toggle || " .. HOME .. "/.config/hypr/scripts/wallpaper_select.sh"),
-	{ desc = "Wallpaper" }
+	{ desc = "Pickers: Choose wallpaper" }
 )
 
 -- ======= Grouping Windows =======
-hl.bind(mainMod .. " + G", hl.dsp.group.toggle(), { desc = "Toggles current window group mode (ungroup all related)" })
-hl.bind(mainMod .. " + Grave", hl.dsp.group.next(), { desc = "Switches to the next window in the group" })
-hl.bind(mainMod .. " + SHIFT + Grave", hl.dsp.group.prev(), { desc = "Switches to the previous window in the group" })
+hl.bind(mainMod .. " + G", hl.dsp.group.toggle(), { desc = "Groups: Toggle window group" })
+hl.bind(mainMod .. " + Grave", hl.dsp.group.next(), { desc = "Groups: Focus next window in group" })
+hl.bind(mainMod .. " + SHIFT + Grave", hl.dsp.group.prev(), { desc = "Groups: Focus previous window in group" })
 
 -- ======= Gestures =======
--- `finish` skips swipes the touchpad cancels, which the one-shot callback still runs.
-local function swipe(fingers, direction, callback)
+-- Gestures are absent from hyprctl binds. Export their labels from the same registrations.
+local gestures = {}
+local function swipe(fingers, direction, label, action)
+	gestures[#gestures + 1] = string.format("%d fingers %s\t%s", fingers, direction, label)
+	-- Keep the native workspace swipe continuous and skip cancelled one-shot gestures.
 	hl.gesture({
 		fingers = fingers,
 		direction = direction,
-		action = {
+		action = type(action) == "string" and action or {
 			finish = function(event)
 				if not event.cancelled then
-					callback()
+					action()
 				end
 			end,
 		},
 	})
 end
 
-swipe(3, "up", function() player("play-pause") end)
-swipe(3, "left", function() player("next") end)
-swipe(3, "right", function() player("previous") end)
-swipe(3, "down", function() hl.exec_cmd("qs ipc call spotify toggle") end)
+swipe(3, "up", "Play or pause", function() player("play-pause") end)
+swipe(3, "left", "Skip to next track", function() player("next") end)
+swipe(3, "right", "Skip to previous track", function() player("previous") end)
+swipe(3, "down", "Toggle Spotify window", function() hl.exec_cmd("qs ipc call spotify toggle") end)
 
-hl.gesture({ fingers = 4, direction = "horizontal", action = "workspace" })
-swipe(4, "up", function() hl.exec_cmd(defaults.applauncher) end)
-swipe(4, "down", function() hl.dispatch(hl.dsp.workspace.toggle_special("dropdown")) end)
+swipe(4, "horizontal", "Switch workspaces", "workspace")
+swipe(4, "up", "Search apps and windows", function() hl.exec_cmd(defaults.applauncher) end)
+swipe(4, "down", "Toggle dropdown terminal", function() hl.dispatch(hl.dsp.workspace.toggle_special("dropdown")) end)
 
 -- ======= Volume and brightness =======
 -- Keep hardware keys functional when Quickshell is not running.
@@ -143,33 +130,30 @@ local function osdKey(key, action, fallback, desc, repeating)
 	hl.bind(key, hl.dsp.exec_cmd("qs ipc call osd " .. action .. " || " .. fallback), {
 		locked = true,
 		repeating = repeating,
-		desc = desc,
+		desc = "Hardware: " .. desc,
 	})
 end
 
 osdKey("XF86AudioRaiseVolume", "volume 1", "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+", "Raise volume", true)
 osdKey("XF86AudioLowerVolume", "volume -1", "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%-", "Lower volume", true)
-osdKey("XF86AudioMute", "mute", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", "Toggle mute", false)
+osdKey("XF86AudioMute", "mute", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", "Toggle speaker mute", false)
 osdKey("XF86MonBrightnessUp", "brightness 1", "brightnessctl -c backlight set +5%", "Raise brightness", true)
 osdKey("XF86MonBrightnessDown", "brightness -1", "brightnessctl -c backlight set 5%-", "Lower brightness", true)
 hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), {
 	locked = true,
-	desc = "Toggle microphone mute",
+	desc = "Hardware: Toggle microphone mute",
 })
 
 -- ======= Playback Control =======
 hl.bind("XF86AudioPlay", function()
 	player("play-pause")
-end, { locked = true, desc = "Toggles play/pause" })
+end, { locked = true, desc = "Media: Play or pause" })
 hl.bind("XF86AudioNext", function()
 	player("next")
-end, { locked = true, desc = "Next track" })
+end, { locked = true, desc = "Media: Skip to next track" })
 hl.bind("XF86AudioPrev", function()
 	player("previous")
-end, { locked = true, desc = "Previous track" })
-
-hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("deepin-calculator"), { desc = "Runs the calculator application" })
-hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("qs ipc call bar toggle || qs -d"))
+end, { locked = true, desc = "Media: Skip to previous track" })
 
 -- ======= Laptop Screen Toggle =======
 
@@ -198,66 +182,55 @@ local function toggleLaptopScreen()
 	hl.notification.create({ text = "No other active display. Keeping the laptop screen on.", timeout = 2000 })
 end
 
-hl.bind(mainMod .. " + SHIFT + Backspace", toggleLaptopScreen, { desc = "Toggle laptop screen" })
+hl.bind(mainMod .. " + SHIFT + Backspace", toggleLaptopScreen, { desc = "Hardware: Toggle laptop screen" })
 
 -- ======= Window Actions =======
 
--- key -> direction
-for k, v in pairs({
-	h = "l",
-	l = "r",
-	k = "u",
-	j = "d",
-	left = "l",
-	right = "r",
-	up = "u",
-	down = "d",
-}) do
-	hl.bind(mainMod .. " + " .. k, hl.dsp.focus({ direction = v }), { desc = "Move focus to the " .. v })
-	hl.bind(
-		mainMod .. " + CTRL + " .. k,
-		hl.dsp.window.move({ direction = v }),
-		{ desc = "Move active window to the " .. v }
-	)
+hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { desc = "Windows: Close focused window" })
+hl.bind(mainMod .. " + RETURN", hl.dsp.window.float({ action = "toggle" }), { desc = "Windows: Toggle floating" })
+hl.bind("ALT + RETURN", hl.dsp.window.fullscreen({ action = "toggle" }), { desc = "Windows: Toggle fullscreen" })
+hl.bind(mainMod .. " + Backslash", hl.dsp.layout("togglesplit"), { desc = "Windows: Toggle split direction" })
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, desc = "Windows: Drag window" })
+hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, desc = "Windows: Resize window by dragging" })
+hl.bind("ALT + Tab", hl.dsp.exec_cmd("snappy-switcher next --mod alt"), { desc = "Navigation: Cycle windows with Snappy Switcher" })
+
+local directions = {
+	{ name = "left", key = "h", x = -15, y = 0 },
+	{ name = "down", key = "j", x = 0, y = 15 },
+	{ name = "up", key = "k", x = 0, y = -15 },
+	{ name = "right", key = "l", x = 15, y = 0 },
+}
+
+for _, dir in ipairs(directions) do
+	local direction = dir.name:sub(1, 1)
+	for _, key in ipairs({ dir.key, dir.name }) do
+		hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ direction = direction }), {
+			desc = "Navigation: Focus window " .. dir.name,
+		})
+		hl.bind(hyprMod .. " + " .. key, hl.dsp.window.move({ direction = direction }), {
+			desc = "Windows: Move window " .. dir.name,
+		})
+	end
 end
 
 -- ======= Resizing Windows =======
-
--- key -> resize
-local resizeBinds = {
-	{ key = "right", resize = { x = 15, y = 0, relative = true }, desc = "Resize to the right (resizing mode)" },
-	{ key = "left", resize = { x = -15, y = 0, relative = true }, desc = "Resize to the left (resizing mode)" },
-	{ key = "up", resize = { x = 0, y = -15, relative = true }, desc = "Resize upwards (resizing mode)" },
-	{ key = "down", resize = { x = 0, y = 15, relative = true }, desc = "Resize downwards (resizing mode)" },
-	{ key = "l", resize = { x = 15, y = 0, relative = true }, desc = "Resize to the right (resizing mode)" },
-	{ key = "h", resize = { x = -15, y = 0, relative = true }, desc = "Resize to the left (resizing mode)" },
-	{ key = "k", resize = { x = 0, y = -15, relative = true }, desc = "Resize upwards (resizing mode)" },
-	{ key = "j", resize = { x = 0, y = 15, relative = true }, desc = "Resize downwards (resizing mode)" },
-}
-
--- https://wiki.hyprland.org/Configuring/Basics/Binds/#submaps
-hl.bind(mainMod .. " + R", hl.dsp.submap("resize"), { desc = "Activates window resizing mode" })
-
--- Activate keyboard window resize mode
-hl.define_submap("resize", function()
-	for _, bind in pairs(resizeBinds) do
-		hl.bind(bind.key, hl.dsp.window.resize(bind.resize), { repeating = true, desc = bind.desc })
+local function resizeBinds(prefix)
+	for _, dir in ipairs(directions) do
+		for _, key in ipairs({ dir.key, dir.name }) do
+			hl.bind(prefix .. key, hl.dsp.window.resize({ x = dir.x, y = dir.y, relative = true }), {
+				repeating = true,
+				desc = "Resizing: Resize window " .. dir.name,
+			})
+		end
 	end
-	hl.bind("escape", hl.dsp.submap("reset"), { repeating = true, desc = "Ends window resizing mode" })
-end)
-
--- Quick resize window with keyboard
-for _, bind in ipairs(resizeBinds) do
-	hl.bind(
-		mainMod .. " + ALT + " .. bind.key,
-		hl.dsp.window.resize(bind.resize),
-		{ repeating = true, desc = bind.desc:gsub(" %(resizing mode%)", "") }
-	)
 end
 
--- Resize window with mainMod + LMB/RMB and dragging
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true }) -- Resize the window towards a direction
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true }) -- Drag window
+hl.bind(mainMod .. " + R", hl.dsp.submap("resize"), { desc = "Resizing: Enter resize mode" })
+resizeBinds(mainMod .. " + ALT + ")
+hl.define_submap("resize", function()
+	resizeBinds("")
+	hl.bind("escape", hl.dsp.submap("reset"), { repeating = true, desc = "Resizing: Exit resize mode" })
+end)
 
 -- ======= Workspace Navigation =======
 
@@ -267,39 +240,39 @@ for i = 1, 10 do
 	hl.bind(
 		mainMod .. " + SHIFT + " .. workspaceKey,
 		hl.dsp.window.move({ workspace = i, follow = true }),
-		{ desc = "Move window and switch to workspace " .. i }
+		{ desc = "Workspaces: Move window and follow to workspace " .. i }
 	)
 	hl.bind(
-		mainMod .. " + " .. tostring(i % 10),
+		mainMod .. " + " .. workspaceKey,
 		hl.dsp.focus({ workspace = i }),
-		{ desc = "Switch to workspace " .. i }
+		{ desc = "Workspaces: Switch to workspace " .. i }
 	)
 end
 
 hl.bind(
 	mainMod .. " + CTRL + SHIFT + h",
 	hl.dsp.window.move({ workspace = "r-1", follow = true }),
-	{ desc = "Move window and switch to the next workspace" }
+	{ desc = "Workspaces: Move window to previous workspace" }
 )
 hl.bind(
 	mainMod .. " + CTRL + SHIFT + l",
 	hl.dsp.window.move({ workspace = "r+1", follow = true }),
-	{ desc = "Move window and switch to the previous workspace" }
+	{ desc = "Workspaces: Move window to next workspace" }
 )
 
-hl.bind(mainMod .. " + SHIFT + l", hl.dsp.focus({ workspace = "r+1" }), { desc = "Change active workspace forwards" })
-hl.bind(mainMod .. " + SHIFT + h", hl.dsp.focus({ workspace = "r-1" }), { desc = "Change active workspace backwards" })
+hl.bind(mainMod .. " + SHIFT + l", hl.dsp.focus({ workspace = "r+1" }), { desc = "Workspaces: Switch to next workspace" })
+hl.bind(mainMod .. " + SHIFT + h", hl.dsp.focus({ workspace = "r-1" }), { desc = "Workspaces: Switch to previous workspace" })
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(
 	mainMod .. " + mouse_down",
 	hl.dsp.focus({ workspace = "m+1" }),
-	{ desc = "Scroll through workspaces incrementally" }
+	{ desc = "Workspaces: Scroll to next workspace" }
 )
 hl.bind(
 	mainMod .. " + mouse_up",
 	hl.dsp.focus({ workspace = "m-1" }),
-	{ desc = "Scroll through workspaces decrementally" }
+	{ desc = "Workspaces: Scroll to previous workspace" }
 )
 
 -- ======= Additional Settings =======
@@ -311,3 +284,5 @@ hl.config({
 		window_direction_monitor_fallback = true,
 	},
 })
+
+return { gestures = table.concat(gestures, "\n") }

@@ -38,29 +38,6 @@ PickerPanel {
         return apps.concat(windows);
     }
 
-    // Prefer exact names and prefixes, then keywords, then initials or skipped letters.
-    function score(entry: var, word: string): int {
-        const name = entry.name;
-        if (name === word)
-            return 120;
-        if (name.startsWith(word))
-            return 100;
-        if (name.includes(word))
-            return 80;
-        if (entry.key.includes(word))
-            return 60;
-        let previous = -1;
-        let gaps = 0;
-        for (const letter of word) {
-            const index = name.indexOf(letter, previous + 1);
-            if (index < 0)
-                return -1;
-            gaps += index - previous - 1;
-            previous = index;
-        }
-        return Math.max(1, 40 - gaps);
-    }
-
     matches: {
         const ranked = [];
         for (const entry of entries) {

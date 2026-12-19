@@ -14,6 +14,7 @@ ShellRoot {
 
     LogoutMenu {}
     Osd {}
+    ResizeIndicator {}
 
     LazyLoader {
         id: picker
@@ -32,6 +33,11 @@ ShellRoot {
     Component {
         id: apps
         AppPicker { onFadeOutFinished: picker.active = false }
+    }
+
+    Component {
+        id: shortcuts
+        ShortcutPicker { onFadeOutFinished: picker.active = false }
     }
 
     Component {
@@ -54,6 +60,14 @@ ShellRoot {
 
         function toggle(): void {
             picker.toggle(apps);
+        }
+    }
+
+    IpcHandler {
+        target: "shortcuts"
+
+        function toggle(): void {
+            picker.toggle(shortcuts);
         }
     }
 

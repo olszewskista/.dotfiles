@@ -23,7 +23,8 @@ PanelWindow {
     property Component previewComponent: null
     property int previewDelay: 400
     readonly property int inset: 8
-    readonly property int labelOffset: 62
+    property int labelOffset: 62
+    property bool referenceOnly: false
     readonly property bool gallery: columns > 1
     readonly property alias query: search.text
     readonly property var words: query.toLowerCase().trim().split(/\s+/).filter(Boolean)
@@ -87,6 +88,29 @@ PanelWindow {
         list.currentIndex = Math.min(list.count - 1, row * columns + list.currentIndex % columns);
     }
 
+    // Prefer exact names and prefixes, then keywords, then initials or skipped letters.
+    function score(entry: var, word: string): int {
+        const name = entry.name;
+        if (name === word)
+            return 120;
+        if (name.startsWith(word))
+            return 100;
+        if (name.includes(word))
+            return 80;
+        if (entry.key.includes(word))
+            return 60;
+        let previous = -1;
+        let gaps = 0;
+        for (const letter of word) {
+            const index = name.indexOf(letter, previous + 1);
+            if (index < 0)
+                return -1;
+            gaps += index - previous - 1;
+            previous = index;
+        }
+        return Math.max(1, 40 - gaps);
+    }
+
     MouseArea {
         anchors.fill: parent
         onClicked: root.dismissed()
@@ -95,7 +119,7 @@ PanelWindow {
     Rectangle {
         id: panel
         anchors.centerIn: parent
-        width: Math.min(600, parent.width * 0.56)
+        width: root.referenceOnly ? Math.min(648, parent.width - 32) : Math.min(600, parent.width * 0.56)
         height: list.y + list.height + root.inset
         color: Theme.popup
         radius: Theme.radius + 2
@@ -157,7 +181,7 @@ PanelWindow {
             }
 
             onAccepted: {
-                if (root.currentEntry)
+                if (!root.referenceOnly && root.currentEntry)
                     root.chosen(root.currentEntry);
             }
             Keys.onEscapePressed: root.dismissed()
@@ -188,7 +212,7 @@ PanelWindow {
                     const target = list.currentIndex + (event.key === Qt.Key_D ? halfPage : -halfPage);
                     list.currentIndex = Math.min(list.count - 1, Math.max(0, target));
                 } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                    if (root.currentEntry)
+                    if (!root.referenceOnly && root.currentEntry)
                         root.chosen(root.currentEntry);
                 } else {
                     return;
@@ -259,6 +283,9 @@ PanelWindow {
 
                 Loader {
                     readonly property var entry: row.modelData
+                    readonly property bool startsGroup: root.referenceOnly && (row.index === 0
+                        || row.index === Math.round((list.contentY - list.originY) / list.cellHeight)
+                        || entry.category !== root.matches[row.index - 1]?.category)
                     x: root.gallery ? root.inset : 0
                     y: root.gallery ? root.inset : 0
                     width: root.gallery ? parent.width - 2 * x : root.labelOffset
@@ -281,12 +308,12 @@ PanelWindow {
                 StyledText {
                     id: detail
                     anchors.right: enterKey.left
-                    anchors.rightMargin: row.selected ? 14 : 0
+                    anchors.rightMargin: enterKey.visible ? 14 : root.referenceOnly ? 6 : 0
                     anchors.verticalCenter: label.verticalCenter
                     text: row.modelData.detail ?? ""
                     textFormat: Text.PlainText
                     font.weight: Font.Medium
-                    color: Theme.subtext0
+                    color: root.referenceOnly ? (row.selected ? Theme.blue : Theme.subtext1) : Theme.subtext0
                 }
 
                 Rectangle {
@@ -294,9 +321,9 @@ PanelWindow {
                     anchors.right: parent.right
                     anchors.rightMargin: 12
                     anchors.verticalCenter: label.verticalCenter
-                    width: row.selected ? 34 : 0
+                    width: visible ? 34 : 0
                     height: Theme.barHeight - 6
-                    visible: row.selected
+                    visible: row.selected && !root.referenceOnly
                     radius: Theme.innerRadius
                     color: Theme.accent
 
@@ -311,7 +338,7 @@ PanelWindow {
                 MouseArea {
                     anchors.fill: parent
                     hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
+                    cursorShape: root.referenceOnly ? Qt.ArrowCursor : Qt.PointingHandCursor
                     onPositionChanged: mouse => {
                         // Filtering can move a new row under a stationary pointer.
                         const pos = mapToItem(null, mouse.x, mouse.y);
@@ -319,7 +346,12 @@ PanelWindow {
                             list.currentIndex = row.index;
                         list.lastPointer = pos;
                     }
-                    onClicked: root.chosen(row.modelData)
+                    onClicked: {
+                        if (root.referenceOnly)
+                            list.currentIndex = row.index;
+                        else
+                            root.chosen(row.modelData);
+                    }
                 }
             }
         }
