@@ -56,6 +56,33 @@ hl.window_rule({
 	min_size = "(monitor_w*0.8) (monitor_h*0.8)",
 	border_color = colors.cachydgreen,
 })
+local dropdownWidth, dropdownHeight = 0.8, 0.75
+hl.window_rule({
+	match = { class = "^kitty-dropdown$" },
+	workspace = "special:dropdown silent",
+	float = true,
+	center = true,
+	size = string.format("(monitor_w*%s) (monitor_h*%s)", dropdownWidth, dropdownHeight),
+	rounding = 14,
+	border_size = 2,
+	border_color = "rgba(80c8b4ff)",
+	animation = "slide top",
+})
+
+-- Floating size rules only run at launch. Refit the session on another display.
+hl.on("workspace.special_active", function(workspace, monitor)
+	if not workspace or workspace.name ~= "special:dropdown" then
+		return
+	end
+	local mode = monitor.mode
+	local width, height = math.floor(mode.width * dropdownWidth), math.floor(mode.height * dropdownHeight)
+	for _, w in ipairs(hl.get_windows({ class = "kitty-dropdown", mapped = true })) do
+		if w.floating and (w.size.x ~= width or w.size.y ~= height) then
+			hl.dispatch(hl.dsp.window.resize({ window = w, x = width, y = height }))
+			hl.dispatch(hl.dsp.window.center({ window = w }))
+		end
+	end
+end)
 
 -- Hide borders for a single tiled window or fullscreen workspace.
 hl.window_rule({ match = { float = false, workspace = "w[tv1]" }, border_size = 0 })

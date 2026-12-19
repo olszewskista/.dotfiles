@@ -48,6 +48,13 @@ for k, v in pairs(appKeybinds) do
 	)
 end
 
+-- Create Kitty only when the workspace is first opened or its shell has exited.
+hl.workspace_rule({
+	workspace = "special:dropdown",
+	on_created_empty = defaults.terminal .. " --class kitty-dropdown --directory ~ -o background_opacity=0.92",
+})
+hl.bind(mainMod .. " + D", hl.dsp.workspace.toggle_special("dropdown"), { desc = "Toggle dropdown terminal" })
+
 hl.bind(
 	mainMod .. " + SHIFT + S",
 	hl.dsp.exec_cmd('region=$(slurp) && ' .. defaults.capturing .. ' --region "$region" --action copy'),
