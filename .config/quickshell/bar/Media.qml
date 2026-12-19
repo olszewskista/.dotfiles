@@ -107,7 +107,7 @@ Pill {
                 if (event.button === Qt.LeftButton)
                     Spotify.togglePlaying();
                 else if (event.button === Qt.RightButton)
-                    Spotify.raise();
+                    Spotify.toggleWindow();
                 else
                     Spotify.next();
             }

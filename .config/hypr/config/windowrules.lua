@@ -40,6 +40,14 @@ hl.window_rule({
 	size = "(monitor_w*0.8) (monitor_h*0.8)",
 	min_size = "(monitor_w*0.8) (monitor_h*0.8)",
 })
+hl.window_rule({
+	match = { class = "^spotify$" },
+	float = true,
+	center = true,
+	size = "(monitor_w*0.8) (monitor_h*0.8)",
+	min_size = "(monitor_w*0.8) (monitor_h*0.8)",
+	border_color = colors.cachydgreen,
+})
 
 -- Increase the opacity
 hl.window_rule({ match = { class = "^(thunar|nemo)$" }, opacity = 0.92 })
@@ -58,7 +66,11 @@ hl.window_rule({ match = { class = "^(org.mozilla.firefox)$" }, no_blur = true }
 
 -- Decorations related to floating windows on workspaces 1 to 10
 hl.window_rule({ match = { float = true, workspace = "w[fv1-10]" }, border_size = 2 })
-hl.window_rule({ match = { float = true, workspace = "w[fv1-10]" }, border_color = colors.cachylblue })
+-- Apps with their own border_color must be excluded here, or this rule overrides theirs
+hl.window_rule({
+	match = { float = true, workspace = "w[fv1-10]", class = "negative:^spotify$" },
+	border_color = colors.cachylblue,
+})
 hl.window_rule({ match = { float = true, workspace = "w[fv1-10]" }, rounding = 8 })
 
 -- Decorations related to tiling windows on workspaces 1 to 10

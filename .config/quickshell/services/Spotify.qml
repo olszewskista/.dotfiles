@@ -1,6 +1,7 @@
 pragma Singleton
 
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Services.Mpris
 import QtQuick
 
@@ -8,6 +9,7 @@ Singleton {
     id: root
 
     readonly property MprisPlayer player: Mpris.players.values.find(p => p.dbusName.startsWith("org.mpris.MediaPlayer2.spotify")) ?? null
+    readonly property HyprlandToplevel window: findWindow()
     readonly property bool active: player !== null && player.playbackState !== MprisPlaybackState.Stopped
     readonly property bool playing: player?.isPlaying ?? false
     readonly property string title: player?.trackTitle ?? ""
@@ -35,11 +37,34 @@ Singleton {
             player.position = fraction * length;
     }
 
+    function findWindow(): HyprlandToplevel {
+        return Hyprland.toplevels.values.find(t => (t.wayland?.appId || t.lastIpcObject?.class || "").toLowerCase() === "spotify") ?? null;
+    }
+
     function raise() {
         if (player?.canRaise)
             player.raise();
         else
             Quickshell.execDetached(["spotify-launcher"]);
+    }
+
+    function toggleWindow() {
+        const win = findWindow();
+        if (!win) {
+            raise();
+            return;
+        }
+        const addr = win.address.startsWith("0x") ? win.address : `0x${win.address}`;
+        if (!win.workspace || win.workspace.active) {
+            if (win.wayland)
+                win.wayland.close();
+            else
+                Hyprland.dispatch(`closewindow address:${addr}`);
+        } else if (Hyprland.focusedWorkspace) {
+            Hyprland.dispatch(`movetoworkspace ${Hyprland.focusedWorkspace.id},address:${addr}`);
+        } else {
+            raise();
+        }
     }
 
     function formatTime(seconds: real): string {
